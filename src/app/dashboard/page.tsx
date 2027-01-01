@@ -326,12 +326,10 @@ export default async function DashboardPage() {
       return <div className="p-8">Please complete your institution profile.</div>
     }
 
-    const activeRequirements = institution.requirements.filter((r: any) => r.status !== 'COMPLETED' && r.status !== 'CANCELLED');
-    const totalRecommendations = institution.requirements.reduce((acc: any, req: any) => acc + req.engagements.length, 0);
-    const confirmedEngagements = institution.engagements.length;
-
-    const reqWithRecommendations = institution.requirements.find((r: any) => r.status === 'RECOMMENDATIONS_RELEASED');
-    const latestRecommendations = reqWithRecommendations ? reqWithRecommendations.engagements.slice(0, 3) : [];
+    const requirements = institution.requirements ?? [];
+    const activeRequirements = requirements.filter((r: any) => r.status !== 'COMPLETED' && r.status !== 'CANCELLED');
+    const totalRecommendations = requirements.reduce((acc: number, req: any) => acc + (req.engagements?.length ?? 0), 0);
+    const confirmedEngagements = institution.engagements?.length ?? 0;
 
     const getStatusBadge = (status: string) => {
       switch (status) {
@@ -395,10 +393,10 @@ export default async function DashboardPage() {
                 <Link href="/dashboard/requirements" className="text-sm font-medium text-[#6046D8] hover:underline">View All</Link>
               </div>
               <div className="divide-y divide-slate-100">
-                {institution.requirements.slice(0, 5).map((req: any) => (
+                {requirements.slice(0, 5).map((req: any) => (
                   <div key={(req as any).id} className="p-6 hover:bg-slate-50 transition">
                     <div className="flex justify-between items-start mb-3">
-                      <Link href={`/dashboard/requirements/${(req as any).id}`} className="font-semibold text-slate-900 hover:text-[#6046D8] text-lg">
+                      <Link href={`/dashboard/requirements/${(req as any).id}/matches`} className="font-semibold text-slate-900 hover:text-[#6046D8] text-lg">
                         {req.programType} in {req.domain}
                       </Link>
                       {getStatusBadge((req as any).status)}
@@ -409,12 +407,12 @@ export default async function DashboardPage() {
                     </div>
                     {(req as any).status === 'RECOMMENDATIONS_RELEASED' && (
                       <Link href={`/dashboard/requirements/${(req as any).id}/matches`} className="inline-flex items-center gap-1 text-sm font-medium text-[#6046D8] hover:underline">
-                        View {req.engagements.length} Recommendations <ArrowRight className="w-4 h-4" />
+                        View {req.engagements?.length ?? 0} Recommendations <ArrowRight className="w-4 h-4" />
                       </Link>
                     )}
                   </div>
                 ))}
-                {institution.requirements.length === 0 && (
+                {requirements.length === 0 && (
                   <div className="p-8 text-center text-slate-500">
                     You haven&apos;t posted any requirements yet.
                   </div>

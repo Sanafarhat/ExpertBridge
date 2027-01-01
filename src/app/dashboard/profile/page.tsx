@@ -2,8 +2,8 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/db'
-import { FileText, Sparkles, MapPin, Briefcase, Link as LinkIcon, Calendar, CheckCircle2, ShieldCheck, BadgeCheck, FileBadge, Info, Clock, AlertTriangle } from 'lucide-react'
-import Link from 'next/link'
+import { FileText, MapPin, Briefcase, Link as LinkIcon, Calendar, ShieldCheck, BadgeCheck, Info, Clock, AlertTriangle } from 'lucide-react'
+import VerificationDocumentsCard from '@/components/dashboard/expert/verification-documents-card'
 
 export default async function ExpertProfilePage() {
   const session = await getServerSession(authOptions)
@@ -183,28 +183,13 @@ export default async function ExpertProfilePage() {
       </div>
       
       {/* Verification Documents */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-        <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-          <FileBadge className="w-5 h-5 text-accent" />
-          Verification Documents
-        </h3>
-        
-        {profile.documents && profile.documents.length > 0 ? (
-          <div className="grid sm:grid-cols-2 gap-4">
-            {profile.documents.map(doc => (
-              <div key={doc.id} className="flex items-start gap-3 p-4 border border-slate-200 rounded-xl bg-slate-50">
-                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-medium text-slate-900 capitalize">{doc.documentType.replace('Proof', ' Proof')}</p>
-                  <p className="text-xs text-slate-500 mt-1">{new Date(doc.uploadedAt).toLocaleDateString()}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-slate-500 text-sm">No verification documents have been uploaded.</p>
-        )}
-      </div>
+      <VerificationDocumentsCard
+        initialDocuments={(profile.documents ?? []).map((doc) => ({
+          id: doc.id,
+          documentType: doc.documentType,
+          uploadedAt: doc.uploadedAt.toISOString(),
+        }))}
+      />
 
     </div>
   )
